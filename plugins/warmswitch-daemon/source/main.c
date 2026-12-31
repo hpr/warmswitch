@@ -53,9 +53,12 @@
 // HenHomebrewCommand 106 (CancelReload) or 107 (ReloadHen).
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <switch.h>
+#include <switch/services/applet.h>
+#include <switch/nro.h>
 #include <switch2/services/vi2.h>
 #include <switch/services/audctl.h>
 #include <switch/services/gpio.h>
@@ -266,6 +269,18 @@ static int daemon_hid_init(void) {
     Result rhome = R_SUCCEEDED(hrc) ? hidsysActivateHomeButton() : hrc;
     Result rslp  = R_SUCCEEDED(hrc) ? hidsysActivateSleepButton() : hrc;
     Result rcap  = R_SUCCEEDED(hrc) ? hidsysActivateCaptureButton() : hrc;
+    // C (GameChat): activate hid:sys 181 with the aruid, then 503 to route C to us.
+    if (R_SUCCEEDED(hrc)) {
+        const u64 aruid = appletGetAppletResourceUserId();
+        Result r181 = serviceDispatchIn(hidsysGetServiceSession(), 181, aruid, .in_send_pid = true);
+        const struct { u8 permit; u8 pad[7]; u64 aruid; } in = { 1, {0,0,0,0,0,0,0}, aruid };
+        Result r503 = serviceDispatchIn(hidsysGetServiceSession(), 503, in);
+        tint_logf("[hid] C: activate181 rc=%#x setAruid503 rc=%#x aruid=%llu", r181, r503, (unsigned long long)aruid);
+        const u8* mem = (const u8*)hidGetSharedmemAddr();
+        u32 hdr = 0;
+        if (mem) memcpy(&hdr, mem + 0x3E000, 4);
+        tint_logf("[hid] C: sharedmem=%p hdr@0x3E000=%u", mem, (unsigned)hdr);
+    }
     Result rtch  = hidSetTouchScreenOutputRanges(1920, 1080);
     hidInitializeTouchScreen();
     daemon_hid_ok = 1;
@@ -714,6 +729,12 @@ static int plugin_work(void* ctx) {
         if (probe) { fclose(probe); snprintf(g_log_path, sizeof(g_log_path), "%s", PATH_DAEMON_LOG); }
         tint_log_set_hook(plugin_log_line);
     }
+
+    // SD is mounted now: try to obtain an aruid by mapping an NRO (must run after SD is up).
+    // DISABLED: ldrRoLoadNro requires an NRR-signed NRO and page-aligned buffers, and mapping
+    // alone doesn't register an aruid (only entering the NRO does). This approach faults the
+    // daemon. Reverted to the plain plugin + configured combo hand-off.
+    // try_aruid_via_nro();
     tint_logf("[daemon] %s.nso starting (warm-tint overlay holder)", DAEMON_NAME);
 
     const char* kill_path = NULL;
