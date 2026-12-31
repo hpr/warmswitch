@@ -4,22 +4,30 @@
 
 **WarmSwitch** is an implementation of Android's "night light" feature (aka "Night Mode" in SteamOS, "Night Shift" in MacOS) for Nintendo Switch 2. It applies a configurable red tint to the screen while gaming to limit blue light exposure, which may help to reduce eye strain or post-concussive symptoms, or some people just prefer it. For technical reasons, the color filter isn't exactly the same as Android's but a best-effort approximation.
 
-To prevent bugs, the tint is disabled on the lock screen, quick settings / volume, and power menu.
+WarmSwitch is an **Ultrahand overlay** (a `.ovl`). It runs inside Ultrahand Overlay, so Ultrahand must be installed and running.
 
 ## Install
 
-Copy these files into your Kaihen SD card (FTP works):
+Requires the **Switch 2 build of [Ultrahand Overlay](https://github.com/ppkantorski/Ultrahand-Overlay#switch-2)** — its `sdout-ounce.zip` includes the overlay loader (`nx-ovlloader`).
+
+Copy the overlay into your SD card (FTP works):
 
 ```
-sdmc:/kaihen/plugins/warmswitch-daemon/warmswitch-daemon.nso
-sdmc:/kaihen/plugins/warmswitch-daemon/toolbox.json
-sdmc:/kaihen/plugins/warmswitch-daemon/flags/manual.flag
-sdmc:/switch/warmswitch/warmswitch-ctl.nro
+sdmc:/switch/.overlays/warmswitch.ovl
 ```
 
-When replacing the `.nso` manually, delete the auto-generated `warmswitch-daemon.nsp` file as well.
+Then open **WarmSwitch** from the Ultrahand overlay menu.
 
-To manually change config, edit these files (written by the ctl app):
+## Use
+
+1. Open **WarmSwitch** in Ultrahand.
+2. **Config mode** (the Starry Night screen): adjust **warmth** with `←/→` (16 Night Light presets, 4082 K coolest → 1000 K warmest).
+3. Press **X** for **Advanced** (Alpha / Red Floor sliders, matching the old ctl app): `↑/↓` = alpha, `←/→` = red floor.
+4. Press **A** to **apply & tint** your game.
+5. **Pure tint mode**: just the translucent warm layer over the running game — every button is forwarded to the game, so it stays fully playable.
+6. Press your **Ultrahand open combo** (default `ZL + ZR + D-pad Down`) to return to the config screen; press **B** there to go back to the Ultrahand menu.
+
+Config is written to:
 
 ```
 sdmc:/kaihen/plugins/warmswitch-daemon/config.ini   (primary)
@@ -28,38 +36,22 @@ sdmc:/switch/warmswitch-daemon/config.ini           (fallback)
 
 Default `config.ini`: `enabled=1`, `a=18`, `f=11` (2850 K preset), `autostop_sec=0`.
 
-## Use
-
-1. Open **WarmSwitch** (`warmswitch-ctl.nro` in hbmenu).
-2. Click **L-stick** once to start `warmswitch-daemon`.
-3. Adjust **temperature** with `←/→` or `L/R`/`ZL/ZR`.
-5. To stop it, use the L-stick toggle in the ctl app, or create `sdmc:/switch/warmswitch-daemon/STOP` via FTP to force stop. You'll need to delete it before starting again.
-
 ## Build & test
 
-Build in the `ounce-devkit` Docker container:
+The overlay builds in the `ounce-devkit` Docker container, using libultrahand for the Switch 2 backend. libultrahand is provided at `overlay-tint/lib/libultrahand` (a checkout of [ppkantorski/libultrahand](https://github.com/ppkantorski/libultrahand)).
 
 ```sh
 docker run --rm -v "$PWD":/work -w /work -e DEVKITPRO=/opt/devkitpro \
-  ounce-devkit:latest make            # both halves
-# custom display title / package stem:
-#   make PKG_TITLE="WarmSwitch" PKG=warmswitch
-docker run --rm -v "$PWD":/work -w /work -e DEVKITPRO=/opt/devkitpro \
-  ounce-devkit:latest make nro        # ctl only
-docker run --rm -v "$PWD":/work -w /work -e DEVKITPRO=/opt/devkitpro \
-  ounce-devkit:latest make plugin     # daemon only
+  ounce-devkit:latest make -C overlay-tint ounce
 ```
+
+Output: `overlay-tint/warmswitch.ovl` (Switch 2, `ULTR2` marker).
 
 Host unit tests (no console or devkit needed):
 
 ```sh
 ./tests/run_tests.sh
 ```
-
-Toolchain: `aarch64-none-elf-gcc -mcpu=cortex-a78c+crypto` with libounce (`-lounce -lnx` for ctl; `-lkaihen_plugin -lounce_core` for daemon).
-Outputs: `warmswitch-ctl.nro` and `plugins/warmswitch-daemon/warmswitch-daemon.nso`.
-
-`tools/` also contains `start-warmswitch`, `kill-redtint` and `restart-warmswitch` NRO sources used for debugging.
 
 ## License / attribution
 
