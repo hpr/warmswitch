@@ -13,10 +13,10 @@ endif
 TOPDIR ?= $(CURDIR)
 include ${TOPDIR}/lib/libultrahand/ultrahand_rules.mk
 
-APP_TITLE   := WarmSwitch Tint
+APP_TITLE   := WarmSwitch
 APP_AUTHOR  := hpr
 APP_VERSION := 1.0.0
-TARGET      := warmswitch-tint
+TARGET      := warmswitch
 BUILD       := build
 SOURCES     := source ../common
 INCLUDES    := source ../common

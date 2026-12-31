@@ -12,3 +12,5 @@ cc -std=c11 -Wall -Wextra -Werror -O2 -Itests/shim -Icommon tests/test_tint_warm
 "$OUT/test_tint_warmth"
 cc -std=c11 -Wall -Wextra -Werror -O2 -Itests/shim -Icommon tests/test_uh_combo.c -o "$OUT/test_uh_combo"
 "$OUT/test_uh_combo"
+cc -std=c11 -Wall -Wextra -Werror -O2 -Icommon tests/test_overlay_mode.c -o "$OUT/test_overlay_mode"
+"$OUT/test_overlay_mode"

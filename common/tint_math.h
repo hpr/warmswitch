@@ -16,6 +16,10 @@
 // i.e. exactly what the tint already does to that pixel.
 #pragma once
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include <switch.h>
 
 // --- math -----------------------------------------------------------------
@@ -54,6 +58,10 @@ void tint_draw_readout_soft(u8* buf, u32 pitch, u32 w, u32 h, u32 x, u32 y,
 // Readout for an opaque reference card (white digits, thin black shadow).
 void tint_draw_readout_solid(u8* buf, u32 pitch, u32 w, u32 h, u32 x, u32 y,
                              const char* line1, const char* line2);
+
+#ifdef __cplusplus
+}
+#endif
 
 // Small translucent-chip slider (label + bar). pct255 = 0..255 position.
 // Draws a slider: label at (x, y), bar at (bar_x, y) with width bar_w.
