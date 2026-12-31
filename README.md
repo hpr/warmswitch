@@ -27,25 +27,24 @@ Then open **WarmSwitch** from the Ultrahand overlay menu.
 5. **Pure tint mode**: just the translucent warm layer over the running game — every button is forwarded to the game, so it stays fully playable.
 6. Press your **Ultrahand open combo** (default `ZL + ZR + D-pad Down`) to return to the config screen; press **B** there to go back to the Ultrahand menu.
 
-Config is written to:
+Config is written to a single canonical file (older daemon-based paths are migrated automatically on the first save):
 
 ```
-sdmc:/kaihen/plugins/warmswitch-daemon/config.ini   (primary)
-sdmc:/switch/warmswitch-daemon/config.ini           (fallback)
+sdmc:/config/warmswitch/config.ini
 ```
 
 Default `config.ini`: `enabled=1`, `a=18`, `f=11` (2850 K preset), `autostop_sec=0`.
 
 ## Build & test
 
-The overlay builds in the `ounce-devkit` Docker container, using libultrahand for the Switch 2 backend. libultrahand is provided at `overlay-tint/lib/libultrahand` (a checkout of [ppkantorski/libultrahand](https://github.com/ppkantorski/libultrahand)).
+The overlay builds in the `ounce-devkit` Docker container, using libultrahand for the Switch 2 backend. libultrahand is provided at `warmswitch/lib/libultrahand` (a checkout of [ppkantorski/libultrahand](https://github.com/ppkantorski/libultrahand)).
 
 ```sh
 docker run --rm -v "$PWD":/work -w /work -e DEVKITPRO=/opt/devkitpro \
-  ounce-devkit:latest make -C overlay-tint ounce
+  ounce-devkit:latest make -C warmswitch ounce
 ```
 
-Output: `overlay-tint/warmswitch.ovl` (Switch 2, `ULTR2` marker).
+Output: `warmswitch/warmswitch.ovl` (Switch 2, `ULTR2` marker).
 
 Host unit tests (no console or devkit needed):
 

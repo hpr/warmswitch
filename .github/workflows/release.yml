@@ -34,7 +34,7 @@ jobs:
         with:
           repository: ppkantorski/libultrahand
           ref: 285a73b18e9bc66fc83337b35d87f60c5c1f012f # v2.7.0
-          path: overlay-tint/lib/libultrahand
+          path: warmswitch/lib/libultrahand
           persist-credentials: false
 
       - name: Host unit tests
@@ -48,13 +48,13 @@ jobs:
           docker run --rm -v "$PWD:/work" -w /work "$IMAGE" sh -c '
             export DEVKITPRO=/opt/devkitpro
             export PATH=/opt/devkitpro/devkitA64/bin:/opt/devkitpro/tools/bin:$PATH
-            make -C overlay-tint ounce'
-          ls -la overlay-tint/warmswitch.ovl
+            make -C warmswitch ounce'
+          ls -la warmswitch/warmswitch.ovl
 
       - name: Verify Switch 2 marker
         run: |
           python3 - <<'PY'
-          data = open("overlay-tint/warmswitch.ovl","rb").read()
+          data = open("warmswitch/warmswitch.ovl","rb").read()
           if not data.endswith(b"ULTR2"):
               raise SystemExit("warmswitch.ovl is missing the Switch 2 ULTR2 marker")
           print("ULTR2 marker present")
@@ -63,7 +63,7 @@ jobs:
       - name: Stage release files
         run: |
           mkdir -p dist
-          cp overlay-tint/warmswitch.ovl dist/
+          cp warmswitch/warmswitch.ovl dist/
           (cd dist && sha256sum warmswitch.ovl > SHA256SUMS)
 
       - name: Compute release tag

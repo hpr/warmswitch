@@ -96,8 +96,10 @@ static int load_path(const char* path, TintConfig* c) {
 
 int tint_config_load(TintConfig* c) {
     tint_config_defaults(c);
-    if (load_path(TINT_CFG_PATH_PRIMARY, c))  return 1;
-    if (load_path(TINT_CFG_PATH_FALLBACK, c)) return 1;
+    // Canonical location first, then the two legacy daemon paths (migration).
+    if (load_path(TINT_CFG_PATH_PRIMARY, c))       return 1;
+    if (load_path(PATH_CFG_LEGACY_KAIHEN, c))      return 1;
+    if (load_path(TINT_CFG_PATH_FALLBACK, c))      return 1;
     return 0;
 }
 
@@ -112,16 +114,11 @@ static int save_path(const char* path, const TintConfig* c) {
 }
 
 int tint_config_save(const TintConfig* c) {
-    // Best effort: make the primary folder exist (kaiHEN's plugin folder).
-    mkdir("sdmc:/kaihen", 0777);
-    mkdir("sdmc:/kaihen/plugins", 0777);
-    mkdir(PATH_DAEMON_DIR, 0777);
-    mkdir("sdmc:/switch", 0777);
-    mkdir(PATH_DIR_SWITCH, 0777);
-    int written = 0;
-    written += save_path(TINT_CFG_PATH_PRIMARY, c);
-    written += save_path(TINT_CFG_PATH_FALLBACK, c);
-    return written;
+    // Write ONLY the canonical /config/warmswitch location. The legacy daemon paths are no
+    // longer written; existing settings are migrated here on the first save after an upgrade.
+    mkdir("sdmc:/config", 0777);
+    mkdir("sdmc:/config/warmswitch", 0777);
+    return save_path(TINT_CFG_PATH_PRIMARY, c);
 }
 
 int tint_config_ui_active(const TintConfig* c, u64 now_ms) {

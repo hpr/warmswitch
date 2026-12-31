@@ -22,12 +22,16 @@
 #define PKG_CTL_NAME     PKG_NAME "-ctl"       // NRO file stem
 #define DAEMON_NAME      PKG_NAME "-daemon"    // HEN plugin name AND folder name
 
-// On-SD locations.  Config is written by ctl to BOTH paths; the daemon reads
-// primary then fallback.  STOP is the controller-free kill switch.
-#define PATH_DAEMON_DIR  "sdmc:/kaihen/plugins/" DAEMON_NAME "/"
-#define PATH_CFG_PRIMARY PATH_DAEMON_DIR "config.ini"
-#define PATH_DIR_SWITCH  "sdmc:/switch/" DAEMON_NAME "/"
-#define PATH_CFG_FALLBACK PATH_DIR_SWITCH "config.ini"
+// On-SD locations. Config is a single canonical file at /config/warmswitch/config.ini.
+// Older builds stored it under /kaihen/plugins/warmswitch-daemon/ and /switch/warmswitch-daemon/;
+// those paths are still read once (and migrated from) so existing settings are preserved.
+#define PATH_DAEMON_DIR  "sdmc:/kaihen/plugins/" DAEMON_NAME "/"   // legacy, unused by the overlay
+#define PATH_CFG_PRIMARY "sdmc:/config/warmswitch/config.ini"      // canonical config location
+#define PATH_DIR_SWITCH  "sdmc:/switch/" DAEMON_NAME "/"           // legacy, unused by the overlay
+#define PATH_CFG_FALLBACK PATH_DIR_SWITCH "config.ini"             // legacy fallback (read on migration)
+
+// Legacy primary config path (kaiHEN plugin folder), read on migration.
+#define PATH_CFG_LEGACY_KAIHEN PATH_DAEMON_DIR "config.ini"
 
 #define PATH_STOP_SWITCH PATH_DIR_SWITCH "STOP"
 #define PATH_STOP_KAIHEN PATH_DAEMON_DIR "STOP"

@@ -257,8 +257,8 @@ public:
         tsl::hlp::doWithSmSession([] {
             fsInitialize();
             fsdevMountSdmc();
-            mkdir("sdmc:/switch", 0777);
-            mkdir("sdmc:/switch/warmswitch-daemon", 0777);
+            mkdir("sdmc:/config", 0777);
+            mkdir("sdmc:/config/warmswitch", 0777);
         });
         tint_config_load(&g_cfg);
         g_warmth = warmth_from_values(g_cfg.a_pct, g_cfg.f);
