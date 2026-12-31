@@ -28,12 +28,12 @@ jobs:
         with:
           persist-credentials: false
 
-      # libultrahand provides the overlay build rules + Switch 2 backend.
+      # libultrahand provides the overlay build rules + Switch 2 backend (pinned for reproducibility).
       - name: Check out libultrahand for the overlay
         uses: actions/checkout@v4
         with:
           repository: ppkantorski/libultrahand
-          ref: main
+          ref: 285a73b18e9bc66fc83337b35d87f60c5c1f012f # v2.7.0
           path: overlay-tint/lib/libultrahand
           persist-credentials: false
 

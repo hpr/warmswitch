@@ -92,8 +92,10 @@ static void save_advanced() {
 }
 
 static inline void starry_px(int sx, int sy, u8& r, u8& g, u8& b) {
-    if (sx < 0) sx = 0; if (sx >= STARRY_W) sx = STARRY_W - 1;
-    if (sy < 0) sy = 0; if (sy >= STARRY_H) sy = STARRY_H - 1;
+    if (sx < 0) sx = 0;
+    if (sx >= STARRY_W) sx = STARRY_W - 1;
+    if (sy < 0) sy = 0;
+    if (sy >= STARRY_H) sy = STARRY_H - 1;
     const u8* p = _binary_starry_640x507_rgb_start + ((size_t)sy * STARRY_W + sx) * 3;
     r = p[0]; g = p[1]; b = p[2];
 }
